@@ -1,0 +1,50 @@
+import os
+import torch
+from dotenv import load_dotenv
+
+from data.loader import create_dataloader
+
+
+def main():
+    load_dotenv()
+
+    DATASET_PATH = os.getenv("DATASET_PATH")
+    max_length = 4
+
+    with open(DATASET_PATH, "r", encoding="utf-8") as f:
+        raw_text = f.read()
+        dataloader, n_vocab = create_dataloader(
+            raw_text,
+            batch_size=8,
+            max_length=max_length,
+            stride=max_length,
+            shuffle=False,
+        )
+        data_iter = iter(dataloader)
+        first_batch = next(data_iter)
+        inputs, targets = first_batch
+        print(inputs, "\n", targets)
+
+    vocab_size = n_vocab
+    embedding_dim = 256
+    token_embedding_layer = torch.nn.Embedding(
+        vocab_size,
+        embedding_dim,
+    )
+    token_embeddings = token_embedding_layer(inputs)
+    print("Token Embeddings:")
+    print(token_embeddings.shape)
+    print(token_embeddings)
+
+    context_length = max_length
+    position_embedding_layer = torch.nn.Embedding(context_length, embedding_dim)
+    position_embeddings = position_embedding_layer(torch.arange(context_length))
+
+    print("Position Embeddings:")
+    print(position_embeddings.shape)
+    print(position_embeddings)
+
+    input_embeddings = token_embeddings + position_embeddings
+    print("Input Embeddings:")
+    print(input_embeddings.shape)
+    print(input_embeddings)
