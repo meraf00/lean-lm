@@ -3,16 +3,16 @@ import torch.nn as nn
 
 
 class SelfAttention(nn.Module):
-    def __init__(self, dim_in: int, dim_out: int):
+    def __init__(self, dim_in: int, dim_out: int, qkv_bias: bool = False):
         super().__init__()
-        self.W_query = nn.Parameter(torch.rand(dim_in, dim_out))
-        self.W_key = nn.Parameter(torch.rand(dim_in, dim_out))
-        self.W_value = nn.Parameter(torch.rand(dim_in, dim_out))
+        self.W_query = nn.Linear(dim_in, dim_out, bias=qkv_bias)
+        self.W_key = nn.Linear(dim_in, dim_out, bias=qkv_bias)
+        self.W_value = nn.Linear(dim_in, dim_out, bias=qkv_bias)
 
     def forward(self, x):
-        queries = x @ self.W_query
-        keys = x @ self.W_key
-        values = x @ self.W_values
+        queries = self.W_query(x)
+        keys = self.W_key(x)
+        values = self.W_value(x)
 
         attn_scores = queries @ keys.mT
         attn_weights = torch.softmax(attn_scores / keys.shape[-1] ** 0.5, dim=-1)

@@ -99,7 +99,7 @@ print(input_embeddings.mT)
 
 # learnable attention
 
-d_in, d_out = embedding_dim, embedding_dim
+d_in, d_out = embedding_dim, embedding_dim + 1
 
 Wk = torch.nn.Parameter(torch.rand(d_in, d_out) * 0.02)
 Wq = torch.nn.Parameter(torch.rand(d_in, d_out) * 0.02)
@@ -134,3 +134,11 @@ print("weight", weight.shape)
 
 context_vector = weight @ values
 print("context", context_vector.shape)
+
+
+from attention.self_attention import SelfAttention
+
+layer = SelfAttention(d_in, d_out)
+with torch.no_grad():
+    layer.W_query.weight.copy_(Wq.T)
+print(layer.W_query.weight.shape)
