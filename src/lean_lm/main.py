@@ -99,7 +99,7 @@ print(input_embeddings.mT)
 
 # learnable attention
 
-d_in, d_out = embedding_dim, embedding_dim + 1
+d_in, d_out = embedding_dim, embedding_dim
 
 Wk = torch.nn.Parameter(torch.rand(d_in, d_out) * 0.02)
 Wq = torch.nn.Parameter(torch.rand(d_in, d_out) * 0.02)
@@ -136,11 +136,12 @@ context_vector = weight @ values
 print("context", context_vector.shape)
 
 
-from attention.self_attention import CausalSelfAttention
+from attention.self_attention import CausalSelfAttention, NaiveMultiHeadAttention
 
 layer = CausalSelfAttention(d_in, d_out, context_length, 0.5)
+out = layer.forward(input_embeddings)
+print(out.shape)
 
-layer.forward(input_embeddings)
-ones = torch.ones(3, 3)
-print(ones)
-print(torch.nn.Dropout(0.2)(ones))
+multi = NaiveMultiHeadAttention(d_in, d_out, context_length, 0.5, 5)
+out = multi.forward(input_embeddings)
+print(out.shape)

@@ -38,3 +38,25 @@ class CausalSelfAttention(nn.Module):
 
         context_vec = attn_weights @ values
         return context_vec
+
+
+class NaiveMultiHeadAttention(nn.Module):
+    def __init__(
+        self,
+        dim_in: int,
+        dim_out: int,
+        context_length: int,
+        dropout: float,
+        num_heads: int,
+        qkv_bias: bool = False,
+    ):
+        super().__init__()
+        self.heads = nn.ModuleList(
+            [
+                CausalSelfAttention(dim_in, dim_out, context_length, dropout, qkv_bias)
+                for _ in range(num_heads)
+            ]
+        )
+
+    def forward(self, x):
+        return torch.cat([head(x) for head in self.heads], dim=1)
