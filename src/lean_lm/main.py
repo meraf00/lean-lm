@@ -95,3 +95,42 @@ print()
 
 print()
 print(input_embeddings.mT)
+
+
+# learnable attention
+
+d_in, d_out = embedding_dim, embedding_dim
+
+Wk = torch.nn.Parameter(torch.rand(d_in, d_out) * 0.02)
+Wq = torch.nn.Parameter(torch.rand(d_in, d_out) * 0.02)
+Wv = torch.nn.Parameter(torch.rand(d_in, d_out) * 0.02)
+
+print(input_embeddings.shape, Wk.shape)
+
+queries = input_embeddings @ Wq
+print("queries", queries.shape)
+
+keys = input_embeddings @ Wk
+print("keys", keys.shape, keys.shape[-1])
+print("keys.mT", keys.mT.shape)
+
+values = input_embeddings @ Wv
+print("values", values.shape)
+print()
+
+
+print("STD")
+print(queries.std().item())
+print(keys.std().item())
+print(values.std().item())
+
+print()
+
+score = queries @ keys.mT
+print(score)
+weight = torch.softmax(score / keys.shape[-1] ** 0.5, dim=-1)
+print(weight)
+print("weight", weight.shape)
+
+context_vector = weight @ values
+print("context", context_vector.shape)
