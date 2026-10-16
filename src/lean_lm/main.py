@@ -136,8 +136,11 @@ context_vector = weight @ values
 print("context", context_vector.shape)
 
 
-from attention.self_attention import SelfAttention
+from attention.self_attention import CausalSelfAttention
 
-layer = SelfAttention(d_in, d_out, context_length)
+layer = CausalSelfAttention(d_in, d_out, context_length, 0.5)
 
 layer.forward(input_embeddings)
+ones = torch.ones(3, 3)
+print(ones)
+print(torch.nn.Dropout(0.2)(ones))
