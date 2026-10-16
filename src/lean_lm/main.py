@@ -138,7 +138,6 @@ print("context", context_vector.shape)
 
 from attention.self_attention import SelfAttention
 
-layer = SelfAttention(d_in, d_out)
-with torch.no_grad():
-    layer.W_query.weight.copy_(Wq.T)
-print(layer.W_query.weight.shape)
+layer = SelfAttention(d_in, d_out, context_length)
+
+layer.forward(input_embeddings)
