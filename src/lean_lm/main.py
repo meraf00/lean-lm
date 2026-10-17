@@ -152,7 +152,7 @@ out = multi.forward(input_embeddings)
 print(out.shape)
 
 
-from gpt import GPTConfig, GPTModel
+from gpt import GPTConfig, GPTModel, GELU, FeedForward
 import tiktoken
 
 batch = []
@@ -181,3 +181,12 @@ model = GPTModel(GPT_CONFIG_124M)
 logit = model(batch)
 print("Logit shape: ", logit.shape)
 print(logit)
+
+x = torch.ones(1)
+print(x)
+gelu = GELU()
+print(gelu(x))
+
+ffn = FeedForward(GPT_CONFIG_124M)
+x = torch.rand(2, 3, 768)
+print(ffn(x))

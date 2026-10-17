@@ -1,1 +1,1 @@
-from .gpt import GPTModel, GPTConfig
+from .gpt import GPTModel, GPTConfig, GELU, FeedForward
