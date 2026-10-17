@@ -136,12 +136,17 @@ context_vector = weight @ values
 print("context", context_vector.shape)
 
 
-from attention.self_attention import CausalSelfAttention, NaiveMultiHeadAttention
+from attention import CausalSelfAttention, NaiveMultiHeadAttention, MultiHeadAttention
 
 layer = CausalSelfAttention(d_in, d_out, context_length, 0.5)
 out = layer.forward(input_embeddings)
 print(out.shape)
 
 multi = NaiveMultiHeadAttention(d_in, d_out, context_length, 0.5, 5)
+out = multi.forward(input_embeddings)
+print(out.shape)
+
+
+multi = MultiHeadAttention(d_in, d_out, context_length, 0.5, 2)
 out = multi.forward(input_embeddings)
 print(out.shape)
