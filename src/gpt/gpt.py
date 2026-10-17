@@ -52,8 +52,14 @@ class TransformerBlock(nn.Module):
 
 
 class LayerNorm(nn.Module):
-    def __init__(self, normalized_shape, eps: float = 1e-5):
+    def __init__(self, embedding_dim, eps: float = 1e-5):
         super().__init__()
+        self.eps = eps
+        self.scale = nn.Parameter(torch.ones(embedding_dim))
+        self.shift = nn.Parameter(torch.zeros(embedding_dim))
 
     def forward(self, x):
-        return x
+        mean = x.mean(dim=-1, keepdim=True)
+        var = x.var(dim=-1, keepdim=True, unbiased=False)
+        norm_x = (x - mean) / torch.sqrt(var + self.eps)
+        return self.scale * norm_x + self.shift
