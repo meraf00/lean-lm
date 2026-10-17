@@ -1,0 +1,59 @@
+import torch
+import torch.nn as nn
+from dataclasses import dataclass
+
+
+@dataclass
+class GPTConfig:
+    vocab_size: int
+    context_length: int
+    embedding_dim: int
+    n_heads: int
+    n_layers: int
+    drop_rate: float
+    qkv_bias: bool
+
+
+class GPTModel(nn.Module):
+    def __init__(self, cfg: GPTConfig):
+        super().__init__()
+        self.token_embedding = nn.Embedding(cfg.vocab_size, cfg.embedding_dim)
+        self.position_embedding = nn.Embedding(cfg.context_length, cfg.embedding_dim)
+        self.dropout = nn.Dropout(cfg.drop_rate)
+
+        self.transformer_block = nn.Sequential(
+            *[TransformerBlock(cfg) for _ in range(cfg.n_layers)]
+        )
+
+        self.final_norm = LayerNorm(cfg.embedding_dim)
+        self.out_head = nn.Linear(cfg.embedding_dim, cfg.vocab_size, bias=False)
+
+    def forward(self, in_idx):
+        batch, seq_len = in_idx.shape
+        token_embeddings = self.token_embedding(in_idx)
+        position_embeddings = self.position_embedding(
+            torch.arange(seq_len, device=in_idx.device)
+        )
+
+        x = token_embeddings + position_embeddings
+        x = self.dropout(x)
+        x = self.transformer_block(x)
+        x = self.final_norm(x)
+        logits = self.out_head(x)
+        return logits
+
+
+class TransformerBlock(nn.Module):
+    def __init__(self, cfg: GPTConfig):
+        super().__init__()
+
+    def forward(self, x):
+        return x
+
+
+class LayerNorm(nn.Module):
+    def __init__(self, normalized_shape, eps: float = 1e-5):
+        super().__init__()
+
+    def forward(self, x):
+        return x

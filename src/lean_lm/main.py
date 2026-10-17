@@ -150,3 +150,34 @@ print(out.shape)
 multi = MultiHeadAttention(d_in, d_out, context_length, 0.5, 2)
 out = multi.forward(input_embeddings)
 print(out.shape)
+
+
+from gpt import GPTConfig, GPTModel
+import tiktoken
+
+batch = []
+text1 = "Hello and good morning"
+text2 = "Hello and good afternoon"
+
+tokenizer = tiktoken.get_encoding("gpt2")
+
+batch.append(torch.tensor(tokenizer.encode(text1)))
+batch.append(torch.tensor(tokenizer.encode(text2)))
+batch = torch.stack(batch, dim=0)
+print(batch)
+
+GPT_CONFIG_124M = GPTConfig(
+    vocab_size=50257,
+    context_length=1024,
+    embedding_dim=768,
+    n_heads=12,
+    n_layers=12,
+    drop_rate=0.1,
+    qkv_bias=False,
+)
+
+
+model = GPTModel(GPT_CONFIG_124M)
+logit = model(batch)
+print("Logit shape: ", logit.shape)
+print(logit)
