@@ -59,4 +59,4 @@ class NaiveMultiHeadAttention(nn.Module):
         )
 
     def forward(self, x):
-        return torch.cat([head(x) for head in self.heads], dim=1)
+        return torch.cat([head(x) for head in self.heads], dim=-1)
