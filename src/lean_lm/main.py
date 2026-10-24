@@ -277,9 +277,7 @@ print()
 
 texts = ["Hello, I am", "Hi, my name"]
 
-tokenized = torch.stack([text_to_token_ids(text, tokenizer) for text in texts]).squeeze(
-    1
-)
+tokenized = torch.cat([text_to_token_ids(text, tokenizer) for text in texts], dim=0)
 print(tokenized.shape)
 pred = generate_text(model, tokenized)
 print(pred.shape)
