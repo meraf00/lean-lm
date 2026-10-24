@@ -259,14 +259,15 @@ def generate_text_sample(model, idx, max_num_tokens, context_size):
     return idx
 
 
+from pretraining import token_ids_to_text, text_to_token_ids
+
 text = "Hello, I am"
 tokenizer = tiktoken.get_encoding("gpt2")
-tokenized = torch.tensor(tokenizer.encode(text))
-
+tokenized = text_to_token_ids(text, tokenizer)
 print(tokenized)
-batch = tokenized.unsqueeze(0)
-print(batch)
+
 model.eval()
-generated = generate_text_sample(model, batch, 10, GPT_CONFIG_124M.context_length)
+generated = generate_text_sample(model, tokenized, 10, GPT_CONFIG_124M.context_length)
 print(generated)
-print(tokenizer.decode(generated.squeeze(0).tolist()))
+
+print(token_ids_to_text(generated, tokenizer))
