@@ -1,6 +1,7 @@
 import torch
 import torch.nn as nn
 from dataclasses import dataclass
+from attention import MultiHeadAttention
 
 
 @dataclass
@@ -46,9 +47,31 @@ class GPTModel(nn.Module):
 class TransformerBlock(nn.Module):
     def __init__(self, cfg: GPTConfig):
         super().__init__()
+        self.layer_norm1 = LayerNorm(cfg.embedding_dim)
+        self.attention = MultiHeadAttention(
+            cfg.embedding_dim,
+            cfg.embedding_dim,
+            cfg.context_length,
+            cfg.drop_rate,
+            cfg.n_heads,
+            cfg.qkv_bias,
+        )
+        self.layer_norm2 = LayerNorm(cfg.embedding_dim)
+        self.ffn = FeedForward(cfg)
+        self.dropout = nn.Dropout(cfg.drop_rate)
 
     def forward(self, x):
-        return x
+        residual = x
+        x = self.layer_norm1(x)
+        x = self.attention(x)
+        x = self.dropout(x)
+        x = x + residual
+
+        x = self.layer_norm2(x)
+        x = self.ffn(x)
+        x = self.dropout(x)
+
+        return x + residual
 
 
 class LayerNorm(nn.Module):

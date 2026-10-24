@@ -190,3 +190,49 @@ print(gelu(x))
 ffn = FeedForward(GPT_CONFIG_124M)
 x = torch.rand(2, 3, 768)
 print(ffn(x))
+
+from torch import nn
+
+
+class Sin(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.layers = nn.ModuleList(
+            [
+                nn.Linear(1, 1),
+                nn.GELU(),
+                nn.Linear(1, 1),
+                nn.GELU(),
+                nn.Linear(1, 1),
+                nn.GELU(),
+                nn.Linear(1, 1),
+                nn.GELU(),
+                nn.Linear(1, 1),
+                nn.GELU(),
+                nn.Linear(1, 1),
+                nn.GELU(),
+                nn.Linear(1, 1),
+            ]
+        )
+
+    def forward(self, x):
+        for layer in self.layers:
+            output = layer(x)
+            if x.shape == output.shape:
+                x = output + x
+
+        return x
+
+
+model = Sin()
+output = model(torch.tensor([30 * torch.pi / 180]))
+target = torch.tensor([0.6])
+# l1Loss = nn.L1Loss()
+# l1Loss = l1Loss(output, target)
+mseLoss = nn.MSELoss()
+mseLoss = mseLoss(output, target)
+print("Loss:", mseLoss)
+mseLoss.backward()
+for name, param in model.named_parameters():
+    if "weight" in name:
+        print(f"{name} has gradient mean of {param.grad.abs().mean().item()}")
