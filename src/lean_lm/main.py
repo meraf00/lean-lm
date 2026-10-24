@@ -177,11 +177,6 @@ GPT_CONFIG_124M = GPTConfig(
 )
 
 
-model = GPTModel(GPT_CONFIG_124M)
-logit = model(batch)
-print("Logit shape: ", logit.shape)
-print(logit)
-
 x = torch.ones(1)
 print(x)
 gelu = GELU()
@@ -236,3 +231,42 @@ mseLoss.backward()
 for name, param in model.named_parameters():
     if "weight" in name:
         print(f"{name} has gradient mean of {param.grad.abs().mean().item()}")
+
+
+model = GPTModel(GPT_CONFIG_124M)
+logit = model(batch)
+print("Logit shape: ", logit.shape)
+print(logit)
+total_params = sum(p.numel() for p in model.parameters())
+print(f"Total number of parameters: {total_params:,}")
+print(f"Token embeddings: {model.token_embedding.weight.shape}")
+print(f"Output embeddings: {model.out_head.weight.shape}")
+
+
+def generate_text_sample(model, idx, max_num_tokens, context_size):
+    for _ in range(max_num_tokens):
+        idx_cond = idx[:, -context_size:]
+        with torch.no_grad():
+            logits = model(idx_cond)
+
+        logits = logits[:, -1, :]
+        probs = torch.softmax(logits, dim=-1)
+        idx_next = torch.argmax(probs, dim=-1, keepdim=True)
+        idx = torch.cat(
+            (idx, idx_next),
+            dim=-1,
+        )
+    return idx
+
+
+text = "Hello, I am"
+tokenizer = tiktoken.get_encoding("gpt2")
+tokenized = torch.tensor(tokenizer.encode(text))
+
+print(tokenized)
+batch = tokenized.unsqueeze(0)
+print(batch)
+model.eval()
+generated = generate_text_sample(model, batch, 10, GPT_CONFIG_124M.context_length)
+print(generated)
+print(tokenizer.decode(generated.squeeze(0).tolist()))
