@@ -15,12 +15,21 @@ def token_ids_to_text(
     return tokenizer.decode(flat.tolist())
 
 
-def generate_text(model: torch.nn.Module, token_ids: torch.Tensor):
-    with torch.no_grad():
-        logits = model(token_ids)
+def generate_text(
+    model: torch.nn.Module,
+    token_ids: torch.Tensor,
+    max_new_tokens: int,
+    context_size: int,
+):
+    for _ in range(max_new_tokens):
+        idx_cond = token_ids[:, -context_size:]
+        with torch.no_grad():
+            logits = model(idx_cond)
 
-    probs = torch.softmax(logits, dim=-1)
-    token_ids = torch.argmax(probs, dim=-1, keepdim=True)
+        logits = logits[:, -1, :]
+        probs = torch.softmax(logits, dim=-1)
+        idx_next = torch.argmax(probs, dim=-1, keepdim=True)
+        token_ids = torch.cat((token_ids, idx_next), dim=1)
     return token_ids
 
 
@@ -60,3 +69,82 @@ def calc_loss_loader(
             break
 
     return total_loss / num_batches
+
+
+def evaluate_model(
+    model: torch.nn.Module,
+    train_loader: torch.utils.data.DataLoader,
+    val_loader: torch.utils.data.DataLoader,
+    device: str,
+    num_batches: int,
+):
+    model.eval()
+    with torch.no_grad():
+        train_loss = calc_loss_loader(train_loader, model, device, num_batches)
+        val_loss = calc_loss_loader(val_loader, model, device, num_batches)
+    return train_loss, val_loss
+
+
+def generate_sample_text(
+    model: torch.nn.Module,
+    tokenizer: tiktoken.Encoding,
+    context_size: int,
+    device: str,
+    start_context: str,
+):
+    model.eval()
+    encoded = text_to_token_ids(start_context, tokenizer).to(device)
+    with torch.no_grad():
+        token_ids = generate_text(model, encoded, 50, context_size)
+    decoded_text = token_ids_to_text(token_ids, tokenizer)
+    return decoded_text
+
+
+def train_model(
+    model: torch.nn.Module,
+    optimizer: torch.optim.Optimizer,
+    num_epochs: int,
+    train_loader: torch.utils.data.DataLoader,
+    val_loader: torch.utils.data.DataLoader,
+    tokenizer: tiktoken.Encoding,
+    eval_iter: int,
+    eval_freq: int,
+    device: str,
+    start_context: str,
+    context_size: int,
+):
+    train_losses, val_losses, total_tokens_seen = [], [], []
+    tokens_seen, global_step = 0, -1
+
+    for epoch in range(num_epochs):
+        model.train()
+        for input_batch, target_batch in train_loader:
+            optimizer.zero_grad()
+            loss = calc_loss_batch(input_batch, target_batch, model, device)
+            loss.backward()
+            optimizer.step()
+
+            # show progress
+            tokens_seen += input_batch.numel()
+            global_step += 1
+
+            if global_step % eval_freq == 0:
+                train_loss, val_loss = evaluate_model(
+                    model, train_loader, val_loader, device, eval_iter
+                )
+                train_losses.append(train_loss)
+                val_losses.append(val_loss)
+                total_tokens_seen.append(tokens_seen)
+                print(
+                    f"Ep {epoch+1} (Step {global_step:06d}): "
+                    f"Train loss {train_loss:.3f}, "
+                    f"Val loss {val_loss:.3f}"
+                )
+        print(
+            generate_sample_text(
+                model, tokenizer, context_size, device, start_context
+            ).replace("\n", " ")
+        )
+        print()
+
+    return train_losses, val_losses, total_tokens_seen

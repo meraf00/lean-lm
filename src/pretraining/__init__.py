@@ -4,4 +4,5 @@ from .training import (
     generate_text,
     calc_loss_batch,
     calc_loss_loader,
+    train_model,
 )

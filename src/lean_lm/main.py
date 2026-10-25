@@ -1,10 +1,13 @@
 import os
 import torch
+import tiktoken
 from dotenv import load_dotenv
+import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 
 from data.loader import create_dataloader, get_device
-from gpt import GPTConfig, GPTModel, GELU, FeedForward
-from pretraining import calc_loss_loader
+from gpt import GPTConfig, GPTModel
+from pretraining import train_model
 
 load_dotenv()
 
@@ -65,9 +68,49 @@ print(f"Using device {device}")
 model = GPTModel(GPT_CONFIG_124M)
 model.to(device)
 
-with torch.no_grad():
-    train_loss = calc_loss_loader(train_loader, model, device)
-    val_loss = calc_loss_loader(val_loader, model, device)
+learning_rate = 0.0004
+optimzer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=0.1)
+num_epochs = 10
 
-print("Training loss:", train_loss)
-print("Validation loss:", val_loss)
+tokenizer = tiktoken.get_encoding("gpt2")
+
+train_losses, val_losses, tokens_seen = train_model(
+    model,
+    optimizer=optimzer,
+    num_epochs=num_epochs,
+    train_loader=train_loader,
+    val_loader=val_loader,
+    tokenizer=tokenizer,
+    eval_iter=5,
+    eval_freq=5,
+    device=device,
+    start_context="Every effort moves you",
+    context_size=GPT_CONFIG_124M.context_length,
+)
+
+
+def plot_losses(epochs_seen, tokens_seen, train_losses, val_losses):
+    fig, ax1 = plt.subplots(figsize=(5, 3))
+
+    ax1.plot(epochs_seen, train_losses, label="Training loss")
+    ax1.plot(epochs_seen, val_losses, linestyle="-.", label="Validation loss")
+    ax1.set_xlabel("Epochs")
+    ax1.set_ylabel("Loss")
+    ax1.legend(loc="upper right")
+    ax1.xaxis.set_major_locator(MaxNLocator(integer=True))
+
+    ax2 = ax1.twiny()
+    ax2.plot(tokens_seen, train_losses, alpha=0)
+    ax2.set_xlabel("Tokens seen")
+
+    fig.tight_layout()
+    plt.show()
+
+
+epochs_tensor = torch.linspace(0, num_epochs, len(train_losses))
+plot_losses(
+    list(map(float, epochs_tensor.squeeze(0))),
+    tokens_seen,
+    list(map(float, train_losses)),
+    list(map(float, val_losses)),
+)
