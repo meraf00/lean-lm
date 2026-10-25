@@ -7,7 +7,7 @@ from matplotlib.ticker import MaxNLocator
 
 from data.loader import create_dataloader, get_device
 from gpt import GPTConfig, GPTModel
-from pretraining import train_model
+from pretraining import train_model, generate_text, text_to_token_ids, token_ids_to_text
 
 load_dotenv()
 
@@ -114,3 +114,15 @@ plot_losses(
     list(map(float, train_losses)),
     list(map(float, val_losses)),
 )
+
+model.eval()
+token_ids = generate_text(
+    model=model,
+    token_ids=text_to_token_ids("Every effort moves you", tokenizer).to(device),
+    max_new_tokens=15,
+    context_size=GPT_CONFIG_124M.context_length,
+    top_k=25,
+    temperature=1.4,
+)
+
+print(token_ids_to_text(token_ids, tokenizer))
