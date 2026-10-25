@@ -1,3 +1,4 @@
+import torch
 import os
 import torch
 import tiktoken
@@ -7,7 +8,13 @@ from matplotlib.ticker import MaxNLocator
 
 from data.loader import create_dataloader, get_device
 from gpt import GPTConfig, GPTModel
-from pretraining import train_model, generate_text, text_to_token_ids, token_ids_to_text
+from pretraining import (
+    train_model,
+    generate_text,
+    text_to_token_ids,
+    token_ids_to_text,
+    load_model,
+)
 
 load_dotenv()
 
@@ -65,11 +72,17 @@ for x, y in val_loader:
 device = get_device()
 print(f"Using device {device}")
 
+model_state_dict, optimizer_state_dict = load_model(
+    "model_and_optimizer_checkpoint.pth", device
+)
+
 model = GPTModel(GPT_CONFIG_124M)
 model.to(device)
+model.load_state_dict(model_state_dict)
 
 learning_rate = 0.0004
 optimzer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=0.1)
+optimzer.load_state_dict(optimizer_state_dict)
 num_epochs = 10
 
 tokenizer = tiktoken.get_encoding("gpt2")
@@ -119,10 +132,11 @@ model.eval()
 token_ids = generate_text(
     model=model,
     token_ids=text_to_token_ids("Every effort moves you", tokenizer).to(device),
-    max_new_tokens=15,
+    max_new_tokens=64,
     context_size=GPT_CONFIG_124M.context_length,
     top_k=25,
     temperature=1.4,
 )
+
 
 print(token_ids_to_text(token_ids, tokenizer))

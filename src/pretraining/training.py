@@ -136,9 +136,12 @@ def train_model(
     device: str,
     start_context: str,
     context_size: int,
+    save_best_model: bool = True,
+    save_path: str = "model_and_optimizer_checkpoint.pth",
 ):
     train_losses, val_losses, total_tokens_seen = [], [], []
     tokens_seen, global_step = 0, -1
+    min_val_loss = float("inf")
 
     for epoch in range(num_epochs):
         model.train()
@@ -164,6 +167,16 @@ def train_model(
                     f"Train loss {train_loss:.3f}, "
                     f"Val loss {val_loss:.3f}"
                 )
+                if save_best_model and val_loss < min_val_loss:
+                    print("Saving model...")
+                    torch.save(
+                        {
+                            "model": model.state_dict(),
+                            "optimizer": optimizer.state_dict(),
+                        },
+                        save_path,
+                    )
+                min_val_loss = min(val_loss, min_val_loss)
         print(
             generate_sample_text(
                 model, tokenizer, context_size, device, start_context
@@ -172,3 +185,8 @@ def train_model(
         print()
 
     return train_losses, val_losses, total_tokens_seen
+
+
+def load_model(model_path: str, device: str):
+    checkpoint = torch.load(model_path, map_location=device)
+    return checkpoint["model"], checkpoint["optimizer"]

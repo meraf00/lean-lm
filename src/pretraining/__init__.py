@@ -5,4 +5,5 @@ from .training import (
     calc_loss_batch,
     calc_loss_loader,
     train_model,
+    load_model,
 )
