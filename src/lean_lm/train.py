@@ -19,7 +19,7 @@ with open(DATASET_PATH, "r", encoding="utf-8") as f:
 
 
 TRAIN_RATIO = 0.90
-BATCH_SIZE = 2
+BATCH_SIZE = 8
 GPT_CONFIG_124M = GPTConfig(
     vocab_size=50257,
     context_length=256,
@@ -34,7 +34,7 @@ split_idx = int(TRAIN_RATIO * len(text_data))
 train_data = text_data[:split_idx]
 val_data = text_data[split_idx:]
 
-train_loader, _ = create_dataloader(
+train_dataset, train_loader, _ = create_dataloader(
     train_data,
     batch_size=BATCH_SIZE,
     max_length=GPT_CONFIG_124M.context_length,
@@ -43,7 +43,7 @@ train_loader, _ = create_dataloader(
     shuffle=True,
     num_workers=0,
 )
-val_loader, _ = create_dataloader(
+val_dataset, val_loader, _ = create_dataloader(
     val_data,
     batch_size=BATCH_SIZE,
     max_length=GPT_CONFIG_124M.context_length,
@@ -53,13 +53,13 @@ val_loader, _ = create_dataloader(
     num_workers=0,
 )
 
-print("Train dataloader:")
-for x, y in train_loader:
-    print(x.shape, y.shape)
+print(f"Train dataloader: {train_dataset.total_tokens()} tokens")
+# for x, y in train_loader:
+# print(x.shape, y.shape)
 
-print("\n\nValidation dataloader:")
-for x, y in val_loader:
-    print(x.shape, y.shape)
+print(f"\n\nValidation dataloader: {val_dataset.total_tokens()} tokens\n\n")
+# for x, y in val_loader:
+# print(x.shape, y.shape)
 
 
 device = get_device()

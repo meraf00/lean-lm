@@ -60,13 +60,17 @@ val_loader, _ = create_dataloader(
     num_workers=0,
 )
 
-print("Train dataloader:")
-for x, y in train_loader:
-    print(x.shape, y.shape)
+train_iter = iter(train_loader)
+x, y = next(train_iter)
+print("Train dataloader:", len(train_loader), x.shape, y.shape)
+# for x, y in train_loader:
+#     print(x.shape, y.shape)
 
-print("\n\nValidation dataloader:")
-for x, y in val_loader:
-    print(x.shape, y.shape)
+val_iter = iter(val_loader)
+x, y = next(val_iter)
+print("\n\nValidation dataloader:", len(val_loader), x.shape, y.shape)
+# for x, y in val_loader:
+#     print(x.shape, y.shape)
 
 
 device = get_device()

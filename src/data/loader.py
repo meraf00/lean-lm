@@ -11,10 +11,10 @@ class LeanDataset(Dataset):
         self.input_ids = []
         self.target_ids = []
 
-        token_ids = tokenizer.encode(text)
-        for i in range(0, len(token_ids) - max_length, stride):
-            input_chunk = token_ids[i : i + max_length]
-            target_chunk = token_ids[i + 1 : i + max_length + 1]
+        self.token_ids = tokenizer.encode(text)
+        for i in range(0, len(self.token_ids) - max_length, stride):
+            input_chunk = self.token_ids[i : i + max_length]
+            target_chunk = self.token_ids[i + 1 : i + max_length + 1]
             self.input_ids.append(torch.tensor(input_chunk))
             self.target_ids.append(torch.tensor(target_chunk))
 
@@ -23,6 +23,9 @@ class LeanDataset(Dataset):
 
     def __getitem__(self, index: int):
         return self.input_ids[index], self.target_ids[index]
+
+    def total_tokens(self):
+        return len(self.token_ids)
 
 
 def create_dataloader(
@@ -43,7 +46,7 @@ def create_dataloader(
         shuffle=shuffle,
         drop_last=drop_last,
     )
-    return dataloader, tokenizer.n_vocab
+    return dataset, dataloader, tokenizer.n_vocab
 
 
 def get_device():

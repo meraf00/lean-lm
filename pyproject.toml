@@ -8,8 +8,10 @@ authors = [
 ]
 requires-python = ">=3.10"
 dependencies = [
+    "ijson>=3.6.0",
     "matplotlib>=3.10.9",
     "python-dotenv>=1.2.4",
+    "tensorflow>=2.21.0",
     "tiktoken>=0.14.0",
 ]
 
