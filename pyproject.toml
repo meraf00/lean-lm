@@ -13,6 +13,7 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "tensorflow>=2.21.0",
     "tiktoken>=0.14.0",
+    "torch>=2.14.1",
 ]
 
 [project.scripts]
