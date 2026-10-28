@@ -1,1 +1,1 @@
-from .gpt import GPTModel, GPTConfig, GELU, FeedForward
+from .gpt import GPTModel, GPTConfig, GELU, FeedForward, TransformerBlock
