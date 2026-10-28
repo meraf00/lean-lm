@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 from dataclasses import dataclass
 from attention import MultiHeadAttention
+import numpy as np
 
 
 @dataclass
@@ -11,8 +12,8 @@ class GPTConfig:
     embedding_dim: int
     n_heads: int
     n_layers: int
-    drop_rate: float
-    qkv_bias: bool
+    drop_rate: float = 0.1
+    qkv_bias: bool = False
 
 
 class GPTModel(nn.Module):
@@ -67,6 +68,7 @@ class TransformerBlock(nn.Module):
         x = self.dropout(x)
         x = x + residual
 
+        residual = x
         x = self.layer_norm2(x)
         x = self.ffn(x)
         x = self.dropout(x)
@@ -98,10 +100,7 @@ class GELU(nn.Module):
             * x
             * (
                 1
-                + torch.tanh(
-                    torch.sqrt(torch.tensor(2.0 / torch.pi))
-                    * (x + 0.044715 * torch.pow(x, 3))
-                )
+                + torch.tanh(np.sqrt(2.0 / torch.pi) * (x + 0.044715 * torch.pow(x, 3)))
             )
         )
 
